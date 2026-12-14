@@ -57,6 +57,22 @@ The priorities below are qualitative training-lab assessments, not formal CVSS s
 
 In a production environment, defenders could monitor unusual inbound connection attempts, unexpected service failures, changes to privileged accounts, new listening services and suspicious process activity. Network segmentation, timely patching, least privilege and centralised logs reduce risk and improve incident investigation.
 
+## Selected evidence
+
+The following screenshots are from my own lab. They are cropped or redacted to remove identifying information and unnecessary technical details.
+
+**E01 — Nessus vulnerability assessment summary**
+
+![Cropped Nessus scan summary and severity breakdown](evidence/nessus-scan-summary.png)
+
+The completed local scan records findings across multiple severity categories. Scanner output is an input to the assessment, not proof that all reported issues are exploitable.
+
+**E02 — Legacy TLS compatibility warning**
+
+![Redacted Firefox secure connection failure](evidence/legacy-tls-warning.png)
+
+The browser could not negotiate a secure connection with the legacy service. This supports the recommendation to upgrade the transport security stack.
+
 ## Skills demonstrated
 
 VirtualBox networking • Linux fundamentals • host and service inventory • vulnerability assessment • evidence handling • risk communication • remediation planning • technical troubleshooting
