@@ -23,7 +23,7 @@ Priorities are qualitative training-lab assessments, not formal CVSS scores.
 
 ## Selected evidence
 
-The following evidence summaries and tightly cropped images are from my own lab screenshots. They are not a reproduction guide. Raw screenshots remain private.
+The following evidence summaries are from my own lab screenshots. They are not a reproduction guide. Raw screenshots remain private.
 
 | Evidence | Observed result | Interpretation |
 |---|---|---|
@@ -36,25 +36,17 @@ The following evidence summaries and tightly cropped images are from my own lab 
 
 ### E01 — Vulnerability assessment
 
-![Cropped MS17-010 vulnerability finding](evidence/vulnerability-finding.png)
-
 The assessment reported MS17-010 and the associated CVE. The scanner's high-risk label is distinct from the qualitative critical priority assigned in this report.
 
 ### E02 — Impact validation
-
-![Redacted remote session confirmation](evidence/session-confirmation.png)
 
 A remote session was established in the authorised test VM. The session identifier and connection details are withheld.
 
 ### E03 — Security context
 
-![Cropped SYSTEM identity result](evidence/system-access.png)
-
 The observed identity verifies SYSTEM-level access.
 
 ### E04 — System information
-
-![Cropped Windows version and architecture](evidence/windows-platform.png)
 
 The guest was running Windows 7 SP1 on x64.
 
@@ -78,6 +70,6 @@ Cleanup and remediation retesting were not evidenced in the supplied assessment.
 
 ## Evidence-handling note
 
-To keep this public portfolio safe, the report excludes raw credential hashes, account identifiers other than the standard SYSTEM identity, hostnames, IP and MAC addresses, session identifiers, command sequences, payload settings and exploit logs. Original images are retained privately; only non-sensitive cropped screenshots and observations are included here. The published images have been stripped of metadata.
+To keep this public portfolio safe, the report excludes raw credential hashes, account identifiers other than the standard SYSTEM identity, hostnames, IP and MAC addresses, session identifiers, command sequences, payload settings and exploit logs. Original images are retained privately; only non-sensitive observations are included here.
 
 This was an independent educational home-lab exercise, not a professional penetration test.
