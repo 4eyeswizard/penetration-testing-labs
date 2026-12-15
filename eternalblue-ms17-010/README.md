@@ -35,10 +35,15 @@ The computer name below matches the host in E01. The session reported `NT AUTHOR
 
 ![Highlighted SYSTEM identity, enabled privileges and Windows 7 SP1 x64 details on the same guest](evidence/Post-exploit-recon-highlighted.png)
 
+### E03 — Credential exposure and confidentiality impact (EB-03)
+
+The lab session exposed local account credential material and allowed me to list the Administrator profile directory. The screenshot retains the account names and directory listing, with credential values removed. It does not establish that I read or copied individual files.
+
+![Redacted local account records and Administrator profile directory listing](evidence/account-exposure-redacted.png)
+
 ### Additional observations
 
 - **Change of identity:** The session later reported the local Administrator account rather than SYSTEM. The longer list of enabled privileges did not establish privilege escalation.
-- **Confidentiality impact (EB-03):** Local credential material and the contents of the Administrator profile directory were visible. The directory listing does not establish that individual files were read or copied.
 
 ## Defensive monitoring considerations
 
