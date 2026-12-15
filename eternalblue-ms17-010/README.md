@@ -23,34 +23,22 @@ Priorities are qualitative training-lab assessments, not formal CVSS scores.
 
 ## Selected evidence
 
-The following evidence summaries are from my own lab screenshots. They are not a reproduction guide. Raw screenshots remain private.
+### E01 — Scanner finding (EB-01)
 
-| Evidence | Observed result | Interpretation |
-|---|---|---|
-| E01 — Vulnerability assessment | `State: VULNERABLE` (MS17-010) | The scanner reported the vulnerability; this alone was not proof of remote execution. |
-| E02 — Impact validation | A remote session was established in the training VM. | Demonstrated remote code execution rather than relying solely on scanner output. |
-| E03 — Security context | `NT AUTHORITY\SYSTEM` | Confirmed highly privileged execution on the test system. |
-| E04 — System information | Windows 7 SP1, x64 | Confirmed the legacy platform in scope. |
-| E05 — Access impact | Local credential material and an administrator profile were accessible; sensitive values withheld. | Demonstrated a confidentiality risk. |
-| E06 — Security context observation | The reported identity changed from SYSTEM to a local administrator during session testing. | A change in execution context, not evidence of privilege escalation. A longer privilege list alone does not prove increased access. |
+Nmap flagged MS17-010 on the Windows guest. The highlighted result shows the scanner’s **High** risk rating. It identifies a potential weakness but does not establish that a remote session was possible.
 
-### E01 — Vulnerability assessment
+![Nmap report with the MS17-010 finding and High risk rating highlighted](evidence/Nmap-vuln-scan-part02.png)
 
-The assessment reported MS17-010 and the associated CVE. The scanner's high-risk label is distinct from the qualitative critical priority assigned in this report.
+### E02 — Observed access and affected system (EB-01, EB-02)
 
-### E02 — Impact validation
+The computer name below matches the host in E01. The session reported `NT AUTHORITY\SYSTEM` on Windows 7 SP1 (64-bit). I rated EB-01 **Critical** because of the level of access demonstrated in the lab.
 
-A remote session was established in the authorised test VM. The session identifier and connection details are withheld.
+![Highlighted SYSTEM identity, enabled privileges and Windows 7 SP1 x64 details on the same guest](evidence/Post-exploit-recon-highlighted.png)
 
-### E03 — Security context
+### Additional observations
 
-The observed identity verifies SYSTEM-level access.
-
-### E04 — System information
-
-The guest was running Windows 7 SP1 on x64.
-
-Evidence E05 and E06 is summarised above rather than published as screenshots because the source captures contain sensitive details.
+- **Change of identity:** The session later reported the local Administrator account rather than SYSTEM. The longer list of enabled privileges did not establish privilege escalation.
+- **Confidentiality impact (EB-03):** Local credential material and the contents of the Administrator profile directory were visible. The directory listing does not establish that individual files were read or copied.
 
 ## Defensive monitoring considerations
 
@@ -66,10 +54,6 @@ Independent lab assessment • vulnerability evidence interpretation • Windows
 - Recommended: close lab sessions, restore the clean VM snapshot and ensure the deliberately vulnerable guest is not exposed beyond the test environment.
 - Optional follow-up: apply an appropriate fix in a separate test snapshot and verify that the vulnerability is no longer reported.
 
-Cleanup and remediation retesting were not evidenced in the supplied assessment.
-
-## Evidence-handling note
-
-To keep this public portfolio safe, the report excludes raw credential hashes, account identifiers other than the standard SYSTEM identity, hostnames, IP and MAC addresses, session identifiers, command sequences, payload settings and exploit logs. Original images are retained privately; only non-sensitive observations are included here.
+I have not documented cleanup or a remediation retest here.
 
 This was an independent educational home-lab exercise, not a professional penetration test.
