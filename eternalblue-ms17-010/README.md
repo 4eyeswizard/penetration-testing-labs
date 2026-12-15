@@ -45,6 +45,12 @@ The lab session exposed local account credential material and allowed me to list
 
 - **Change of identity:** The session later reported the local Administrator account rather than SYSTEM. The longer list of enabled privileges did not establish privilege escalation.
 
+## Operational risk and professional considerations
+
+Certain vulnerability validation techniques carry a risk of system instability or unexpected service termination. In production environments, particularly healthcare and critical infrastructure, such disruption could have significant operational and safety consequences.
+
+Assessment activities should therefore consider asset criticality, agreed rules of engagement, acceptable downtime, recovery procedures and explicit authorisation before conducting potentially disruptive testing. Where appropriate, non-disruptive validation methods should be prioritised.
+
 ## Defensive monitoring considerations
 
 In an equivalent production environment, investigate unusual SMB traffic, unexpected privileged process activity, abnormal credential-access events and unexplained service instability. Network segmentation, timely patching, least privilege and centralised logging help reduce exposure and improve incident response.
