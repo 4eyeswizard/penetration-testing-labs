@@ -29,8 +29,27 @@ The vulnerable guest was kept in a dedicated lab network. Host-only networking a
 - Inspected the web service and reviewed results from web and network vulnerability-assessment tooling, including Nikto and Nessus.
 - Investigated service age, unsupported software, information exposure and the risks associated with legacy file-sharing protocols.
 - Compared automated findings with direct observations, distinguishing a reported vulnerability from demonstrated impact.
-- Validated privileged-access impact in the guided lab, then recorded the defensive implications.
+- Validated privileged-access impact in the guided lab, then checked administrative rights and recorded the defensive implications.
 - Practised documenting obstacles and evidence rather than relying on scanner output alone.
+
+## Assessment progression and validation status
+
+| Phase | Work performed | Outcome | Evidence |
+|---|---|---|---|
+| Host discovery | ARP-based discovery with arp-scan and Netdiscover | Two responding hosts observed; the training appliance was subsequently identified | E06–E07 |
+| Network enumeration | Nmap TCP and targeted UDP service inventory | Exposed services identified; results were compared across scans | E08–E09 |
+| Web enumeration | Browser inspection and DirBuster | Default Apache page observed; directory enumeration produced partial results and errors | E10–E11 |
+| Vulnerability assessment | Nikto and Nessus | Multiple scanner observations; legacy TLS and SSL support independently corroborated | E12, E01, E02, E05 |
+| Vulnerability research | Vendor advisories and assessment-tool research | Potential weaknesses investigated; version and platform applicability require corroboration | E13 |
+| Controlled validation | Guided Samba security validation in the lab VM | Root-level remote access demonstrated; earlier attempts did not produce a usable session | E03–E04 |
+| Post-access checks | Verified identity, host and effective administrative rights | Root already held; separate privilege escalation was not required or demonstrated | E04, E14 |
+
+### Other validation attempts
+
+- **Legacy web/SSL stack:** a separate manual test reached a shell prompt but subsequent execution failed because an external dependency could not be retrieved. Root access was not verified for this route. Host-only networking may have contributed to the unavailable external resource; the exact cause was not conclusively established.
+- **SSH:** authentication testing was attempted; legacy encryption negotiation prevented one tool from continuing, and the alternative test did not establish valid credentials. No SSH access was verified.
+- **Research limitations:** the exact Samba and Webalizer versions in the instructor's notes were not both independently established in my own initial enumeration. Nessus did report a Webalizer XSS finding. A scanner result or an advisory is not proof of successful exploitation.
+- **Scope:** this is a local lab, not an external OSINT engagement. Separate OSINT, SearchSploit output and Meterpreter-specific checks are not represented as independently verified milestones. Meterpreter process migration belongs to my separate Windows lab.
 
 ## Findings and recommendations
 
@@ -41,7 +60,7 @@ The priorities below are qualitative training-lab assessments, not formal CVSS s
 | KIO-01 | Obsolete operating system and network-service stack | Critical | Replace unsupported software with supported versions; apply vendor updates and maintain an asset and patch inventory. |
 | KIO-02 | Legacy Samba file-sharing service: remote code execution and root-level access demonstrated (E03–E04) | Critical | Replace the obsolete Samba implementation, disable legacy protocol support, restrict file-sharing access and review service privileges. |
 | KIO-03 | Legacy web service and insecure transport configuration, including observed SSLv2 and weak cipher support (E02, E05) | High | Upgrade the web and TLS stack, disable obsolete protocols and weak ciphers, and enforce modern encrypted transport. |
-| KIO-04 | Unnecessary service and implementation information exposed | Medium | Reduce the exposed service footprint, restrict administrative access, and minimise unnecessary server information. |
+| KIO-04 | Unnecessary service and implementation information exposed (E10–E11) | Medium | Reduce the exposed service footprint, restrict administrative access, and minimise unnecessary server information. |
 
 ## Troubleshooting and learning outcomes
 
@@ -59,7 +78,53 @@ In a production environment, defenders could monitor unusual inbound connection 
 
 ## Selected evidence
 
-The following screenshots are from my own lab. They are cropped or redacted to remove identifying information and unnecessary technical details.
+The following screenshots document my own lab assessment in phase order. The existing evidence identifiers E01–E05 have been retained so the findings table remains consistent. Additional captures use E06–E14. Crops and redactions remove unnecessary operational details and identifiers; selected scan rows or summary strips are explicitly noted.
+
+### Discovery and enumeration
+
+**E06 — ARP discovery completion**
+
+![ARP discovery summary showing two responding hosts](evidence/arp-discovery-summary.png)
+
+ARP discovery completed on the isolated lab network and returned two responding hosts.
+
+**E07 — Netdiscover cross-check**
+
+![Redacted Netdiscover results showing two captured hosts](evidence/netdiscover-summary.png)
+
+A second discovery tool corroborated the number of responding hosts. Addresses have been obscured.
+
+**E08 — Nmap TCP service inventory**
+
+![Selected Nmap TCP inventory rows](evidence/nmap-tcp-inventory.png)
+
+Selected rows from the initial TCP scan show the host's exposed services. The banner details and host identifiers are excluded.
+
+**E09 — Nmap UDP service inventory**
+
+![Selected Nmap UDP inventory rows](evidence/nmap-udp-inventory.png)
+
+A targeted UDP assessment complemented TCP enumeration. The screenshot contains selected output rows.
+
+**E10 — Default Apache web page**
+
+![Apache default test page](evidence/apache-default-page.png)
+
+Manual browser inspection confirmed a default web page was exposed, supporting the information-exposure finding.
+
+**E11 — Directory enumeration and limitations**
+
+![DirBuster status showing partial results and errors](evidence/dirbuster-summary.png)
+
+DirBuster identified directory and file entries but recorded errors and was stopped. Its results were treated as incomplete; the screenshot combines the tool title, summary and status strips.
+
+### Vulnerability assessment and research
+
+**E12 — Nikto assessment summary**
+
+![Nikto completion summary reporting 24 items](evidence/nikto-assessment-summary.png)
+
+The scan reported 24 items. Findings still required review and corroboration; this is a cropped tool title and completion summary.
 
 **E01 — Nessus vulnerability assessment summary**
 
@@ -71,27 +136,41 @@ The completed local scan records findings across multiple severity categories. S
 
 ![Redacted Firefox secure connection failure](evidence/legacy-tls-warning.png)
 
-The browser could not negotiate a secure connection with the legacy service. This supports the recommendation to upgrade the transport security stack.
-
-**E03 — Samba service identification**
-
-![Cropped service identification for the Kioptrix training appliance](evidence/samba-service-identification.png)
-
-Service enumeration identified the Kioptrix appliance as a Samba server. This establishes that the service was present; service identification alone does not establish exploitability.
-
-**E04 — Validated impact: privileged remote access**
-
-![Redacted remote-shell confirmation and root identity on Kioptrix Level 1](evidence/privileged-access.png)
-
-A remote command session was established in the authorised guest. The identity check returned `root`, and the appliance's standard hostname identifies the Kioptrix training VM. The original assessment capture associates this outcome with validation of the legacy Samba vulnerability. This is evidence of demonstrated impact, not merely a scanner-reported issue.
+The browser could not negotiate a secure connection with the legacy service.
 
 **E05 — Specific insecure transport finding**
 
 ![Cropped Nessus protocol and weak cipher observation](evidence/legacy-ssl-verification.png)
 
-The detailed scan result reports that SSLv2 was enabled and that low-strength cipher support was observed. This corroborates the transport security finding; it is not evidence of a separate successful cryptographic attack.
+The detailed scan result reports SSLv2 and low-strength cipher support, independently corroborating the transport finding.
 
-The original screenshots remain private. E03–E05 are tightly cropped and, where needed, redacted to exclude personal identifiers, network addresses, connection details, exploit configuration and logs, session identifiers and unrelated account information. The standard training-appliance name is retained solely to identify the lab guest. Image metadata has been stripped.
+**E13 — Vendor advisory review**
+
+![Historical Oracle security advisory reviewed during research](evidence/vendor-advisory-review.png)
+
+The archived advisory concerns a specific Sun Cobalt product. It illustrates research into legacy SSH risk, not confirmation that the advisory applies to the Kioptrix host.
+
+### Controlled validation and post-access confirmation
+
+**E03 — Samba service identification**
+
+![Cropped service identification for the Kioptrix training appliance](evidence/samba-service-identification.png)
+
+Enumeration identified the appliance as a Samba server. Service presence alone does not establish exploitability.
+
+**E04 — Validated impact: privileged remote access**
+
+![Redacted remote-shell confirmation and root identity on Kioptrix Level 1](evidence/privileged-access.png)
+
+The remote command session was established within the authorised guest. Its identity check returned `root` and the hostname identified the Kioptrix training appliance. This demonstrates the impact of the validated Samba finding.
+
+**E14 — Post-access verification of administrative rights**
+
+![Cropped privilege verification showing unrestricted root permissions](evidence/post-access-privilege-check.png)
+
+A subsequent privilege check confirmed unrestricted administrative rights. This corroborates the root session; it is not evidence of a separate privilege-escalation technique.
+
+The original screenshots remain private. Public captures are limited to assessment outcomes, excerpts and non-sensitive documentation, and image metadata has been stripped.
 
 ## Skills demonstrated
 
