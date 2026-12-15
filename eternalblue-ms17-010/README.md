@@ -39,7 +39,7 @@ The computer name below matches the host in E01. The session reported `NT AUTHOR
 
 The lab session exposed local account credential material and allowed me to list the Administrator profile directory. The screenshot retains the account names and directory listing, with credential values removed. It does not establish that I read or copied individual files.
 
-![Obscured local account records and Administrator profile directory listing](credential-harvesting.png)
+![Obscured local account records and Administrator profile directory listing](evidence/account-exposure-redacted.png)
 
 ### Additional observations
 
