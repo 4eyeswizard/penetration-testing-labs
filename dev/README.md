@@ -18,7 +18,7 @@ This report documents the findings, evidence, validation limits and recommended 
 | Public PHP diagnostic information | Medium | Confirmed |
 | Missing HttpOnly session cookie attribute | Low | Scanner observation; independent verification recommended |
 | Directory indexing | Low | Confirmed |
-| NFS service exposure | Not rated | Service identified; export security not documented |
+| Broad NFS export access scope | Medium (provisional) | Export listing advertises three broad private-network ranges; effective mount access and file permissions not independently verified |
 
 These are qualitative training-lab ratings rather than formal CVSS scores. The impact and likelihood of each finding would depend on the environment, configuration and access requirements.
 
@@ -105,9 +105,29 @@ The specific authentication-material acquisition process and privilege-escalatio
 
 ![Root identity and lab completion confirmation](evidence/14-root-confirmation.png)
 
-## 5. NFS assessment status
+## 5. NFS security assessment
 
-NFS and associated RPC services were identified during discovery. Dedicated export, mount and ownership/permissions evidence has not yet been supplied. No claim about unrestricted NFS exports or sensitive files obtained through NFS is made in this report. This section can be expanded when that evidence is available.
+### Export discovery and access scope
+
+The follow-up assessment on 25 December 2026 documented an advertised NFS export scoped to three broad private-network ranges. While network restrictions are present, granting access across large address ranges can expose a share to more hosts than intended. Effective access should be validated against the intended client policy before a formal severity is assigned.
+
+![NFS export listing showing broad private-network access scope; export name omitted](evidence/15-nfs-export-discovery.png)
+
+### Mount troubleshooting
+
+A captured mount attempt returned an error about applying filesystem table options. This is included as troubleshooting evidence, not as proof of a successful mount.
+
+![Mount diagnostic showing the recorded error](evidence/16-nfs-mount-diagnostic.png)
+
+### Directory contents and potential information exposure
+
+A separate capture shows a listing in the intended mount directory, including ordinary files and a filename suggestive of sensitive authentication material. The sensitive filename is withheld from public evidence; no contents were inspected or reproduced in this report.
+
+![Directory listing excerpt with sensitive filename redacted](evidence/17-nfs-directory-listing.png)
+
+The directory listing alone does not prove that the NFS share was mounted at the time, that remote files were readable, or that any authentication material was valid or reused. A verified mount status and ownership/permission evidence would be required to substantiate those claims.
+
+The practical security lesson is to restrict network file-sharing access to the smallest necessary set of clients, review shared content and its permissions, and avoid storing sensitive authentication material on broadly accessible shares.
 
 ## Recommended remediation
 
@@ -119,7 +139,7 @@ NFS and associated RPC services were identified during discovery. Dedicated expo
 | Diagnostics | Remove or restrict diagnostic pages in production. |
 | Session security | Apply HttpOnly and appropriate Secure and SameSite attributes; use HTTPS. |
 | Linux privileges | Enforce least privilege, minimise sudo grants and monitor privileged activity. |
-| NFS | Review export permissions and restrict access to authorised clients. |
+| NFS | Restrict exports to specifically authorised clients and required access modes; review effective file permissions and ownership, remove unnecessary sensitive material from shares, and verify access controls. Rotate any confirmed exposed authentication secrets. |
 | Vulnerability management | Check package patch status against vendor and distribution advisories; validate scanner findings before assigning severity. |
 
 ## Lessons learned
@@ -129,11 +149,12 @@ NFS and associated RPC services were identified during discovery. Dedicated expo
 - Distinguishing scanner observations, candidate vulnerabilities and confirmed findings.
 - Understanding Linux filesystem paths, temporary files, quoting and permissions when troubleshooting.
 - Recognising how excessive privileges granted to ordinary utilities can undermine least privilege.
+- Assessing network file-sharing access scope and separating advertised exports, mount diagnostics and verified remote filesystem access.
 - Documenting impact, validation limits and practical remediation with clearly labelled evidence.
 
 ## Evidence handling and authorisation
 
-Fourteen screenshots or focused excerpts are included. Sensitive credential values, detailed reproduction payloads, unnecessary exploit references and authentication material have been omitted. Cropped excerpts preserve the original visible evidence rather than recreating it. Original captures remain private.
+Seventeen screenshots or focused excerpts are included. Sensitive credential values, detailed reproduction payloads, unnecessary exploit references and authentication material have been omitted. Cropped excerpts preserve the original visible evidence rather than recreating it. Original captures remain private.
 
 All testing was conducted within an authorised educational environment as part of TCM Security's PEH course.
 
