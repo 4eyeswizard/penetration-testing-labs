@@ -1,48 +1,140 @@
 # Dev — Linux security assessment
 
 **Course:** TCM Security Practical Ethical Hacking (PEH)  
-**Status:** Completed training lab; root access confirmed  
-**Initial assessment:** 18 December 2026
+**Status:** Completed training lab — root access and completion message confirmed  
+**Initial assessment:** 18 December 2026  
+**Scope:** Authorised, isolated virtual lab; Kali Linux assessment workstation and Debian Linux target.
 
-## Scope and methodology
+This report documents the findings, evidence, validation limits and recommended mitigations from my Dev lab. It is a portfolio summary rather than an exploitation walkthrough.
 
-Authorised virtual training environment, assessed from Kali Linux. Evidence includes Nmap service discovery, Gobuster and FFUF web enumeration, browser observations, vulnerability research, SSH session evidence and Linux permissions assessment.
+## Findings summary
 
-## Findings
-
-| Observation | Indicative severity | Evidence status |
+| Finding | Indicative severity | Validation |
 |---|---|---|
-| Excessive sudo privileges | Critical | Root access confirmed |
-| Authenticated local file inclusion | High | Local file disclosure confirmed |
-| Plaintext credential exposure | High | Exposure confirmed; credential validity not established |
-| Incorrect web document root | Medium | Confirmed by application diagnostic page |
-| PHP diagnostic information disclosure | Medium | Confirmed |
+| Excessive sudo privileges | Critical | Privilege assessment and root identity confirmed |
+| Authenticated local file inclusion (LFI) | High | Local account information disclosed to an authenticated web user |
+| Plaintext configuration credential exposure | High | Exposure confirmed; credential reuse not established |
+| Incorrect web document root | Medium | Application diagnostic page confirmed |
+| Public PHP diagnostic information | Medium | Confirmed |
+| Missing HttpOnly session cookie attribute | Low | Scanner observation; independent verification recommended |
 | Directory indexing | Low | Confirmed |
-| Missing HttpOnly session cookie attribute | Low | Scanner observation |
-| NFS service exposure | Not rated | Service identified; export permissions not documented |
+| NFS service exposure | Not rated | Service identified; export security not documented |
 
-Severity labels are qualitative, not formal CVSS assessments.
+These are qualitative training-lab ratings rather than formal CVSS scores. The impact and likelihood of each finding would depend on the environment, configuration and access requirements.
 
-## Assessment observations
+## 1. Service discovery
 
-Initial service discovery identified SSH, HTTP, RPC and NFS services. The web assessment revealed application deployment and information disclosure issues. Automated vulnerability research returned candidate CVEs, but version matches alone do not establish exploitability, particularly on distributions that backport security fixes. Web file disclosure and excessive local privileges were demonstrated in the lab. The supplied terminal evidence confirms root identity and lab completion. The precise relationship between exposed configuration data and SSH authentication is not established by the available screenshots.
+Nmap identified SSH, two HTTP services (ports 80 and 8080), RPC and NFS. Service banners provided useful starting points for assessment. They are not proof that any particular CVE applies.
 
-## Remediation
+![Service discovery in the authorised lab](evidence/01-service-discovery.webp)
 
-- Configure the web server to serve only the intended public document root and disable unnecessary directory indexing.
-- Restrict access to diagnostic pages and configuration files; remove exposed secrets and rotate affected credentials.
-- Patch affected applications and validate file access against an explicit allowlist.
-- Apply secure session cookie attributes and HTTPS where appropriate.
-- Restrict NFS access to authorised clients and review export permissions.
-- Enforce least privilege in sudo policies and monitor privileged activity.
-- Verify package patch status against distribution advisories rather than relying on version banners alone.
+## 2. Web application assessment
+
+The primary web application displayed a Bolt installation warning indicating an incorrect document root. The secondary HTTP service exposed PHP diagnostic information, including version and environment details.
+
+**Web document root warning**
+
+![Bolt application installation warning](evidence/02-web-document-root.webp)
+
+**PHP diagnostic page**
+
+![Public PHP diagnostic page](evidence/03-php-diagnostics.webp)
+
+Gobuster and FFUF were both used for content discovery. Comparing the results helped distinguish consistent application resources from redirects, forbidden responses and noisy results. A successful HTTP response alone does not establish a security issue; the response content must be assessed in context.
+
+<details>
+<summary>Service and content discovery evidence — four screenshots</summary>
+
+**Gobuster — primary HTTP service**
+
+![Gobuster enumeration results for HTTP](evidence/04-gobuster-http.webp)
+
+**Gobuster — secondary HTTP service**
+
+![Gobuster enumeration results for the second HTTP service](evidence/05-gobuster-secondary-http.webp)
+
+**FFUF — primary HTTP service**
+
+![FFUF enumeration results for HTTP](evidence/06-ffuf-http.webp)
+
+**FFUF — secondary HTTP service**
+
+![FFUF enumeration results for the second HTTP service](evidence/07-ffuf-secondary-http.webp)
+
+</details>
+
+## 3. Information exposure and web vulnerabilities
+
+### Directory indexing and exposed configuration
+
+Directory indexing exposed internal application resources. A configuration file also disclosed plaintext credential fields. These credentials are redacted in the public evidence; the supplied evidence does not establish whether they were valid or reused.
+
+![Directory listing excerpt](evidence/08-directory-index.png)
+
+![Configuration excerpt with username and password redacted](evidence/09-configuration-redacted.png)
+
+### Session cookie security
+
+The scanner reported that the PHP session cookie was missing the HttpOnly attribute. This is a hardening issue: the flag helps prevent client-side scripts from reading the cookie. This observation should be checked independently before formal reporting; it does not, by itself, demonstrate session compromise.
+
+![Scanner observation of missing HttpOnly flag](evidence/10-cookie-flag.png)
+
+### Vulnerability research and local file disclosure
+
+Public vulnerability research identified an authenticated local file inclusion issue related to BoltWire. The lab evidence showed that local Linux account information could be disclosed through the web application.
+
+The resulting account records are not plaintext passwords or password hashes. This finding demonstrates improper access to local files, distinct from the credential exposure in the application configuration.
+
+![Vulnerability research title excerpt](evidence/11-vulnerability-research.png)
+
+![Local file disclosure result showing account metadata](evidence/12-file-disclosure.png)
+
+Automated vulnerability matches were treated as research candidates, not confirmed vulnerabilities. Distribution security backports can make version-only assessments misleading.
+
+## 4. Linux security and privilege assessment
+
+An authenticated non-root SSH session was documented. Review of local permissions identified excessive sudo privileges, and final terminal evidence confirmed successful root access and the lab completion message.
+
+The specific authentication-material acquisition process and privilege-escalation reproduction details are not included in the public report.
+
+**Authenticated non-root session**
+
+![Non-root authenticated session and identity confirmation](evidence/13-authenticated-access.png)
+
+**Root identity and lab completion**
+
+![Root identity and lab completion confirmation](evidence/14-root-confirmation.png)
+
+## 5. NFS assessment status
+
+NFS and associated RPC services were identified during discovery. Dedicated export, mount and ownership/permissions evidence has not yet been supplied. No claim about unrestricted NFS exports or sensitive files obtained through NFS is made in this report. This section can be expanded when that evidence is available.
+
+## Recommended remediation
+
+| Area | Recommendation |
+|---|---|
+| Web deployment | Configure the intended public document root; disable unnecessary directory indexing and restrict access to application internals. |
+| Secrets management | Remove plaintext secrets from exposed resources; restrict configuration permissions and rotate affected credentials. |
+| Local file inclusion | Update affected applications, validate requested resources against an explicit allowlist and enforce file-access boundaries. |
+| Diagnostics | Remove or restrict diagnostic pages in production. |
+| Session security | Apply HttpOnly and appropriate Secure and SameSite attributes; use HTTPS. |
+| Linux privileges | Enforce least privilege, minimise sudo grants and monitor privileged activity. |
+| NFS | Review export permissions and restrict access to authorised clients. |
+| Vulnerability management | Check package patch status against vendor and distribution advisories; validate scanner findings before assigning severity. |
 
 ## Lessons learned
 
-Cross-validation with multiple enumeration tools, interpreting scanner results critically, distinguishing confirmed findings from hypotheses, understanding filesystem paths and temporary files, and recognising the risks of excessive privileges in ordinary utilities.
+- Systematic service discovery and cross-validation using multiple tools.
+- Interpreting HTTP response codes alongside content and response characteristics.
+- Distinguishing scanner observations, candidate vulnerabilities and confirmed findings.
+- Understanding Linux filesystem paths, temporary files, quoting and permissions when troubleshooting.
+- Recognising how excessive privileges granted to ordinary utilities can undermine least privilege.
+- Documenting impact, validation limits and practical remediation with clearly labelled evidence.
 
-## Evidence handling
+## Evidence handling and authorisation
 
-Original screenshots are retained privately. Credentials, executable payloads and unnecessary identifying details are excluded from this public summary. Screenshots are pending a separate sanitisation and publication review.
+Fourteen screenshots or focused excerpts are included. Sensitive credential values, detailed reproduction payloads, unnecessary exploit references and authentication material have been omitted. Cropped excerpts preserve the original visible evidence rather than recreating it. Original captures remain private.
 
-All testing was conducted within an authorised educational environment.
+All testing was conducted within an authorised educational environment as part of TCM Security's PEH course.
+
+[Back to the lab index](../README.md)
